@@ -53,7 +53,7 @@ public class QuerydslBasicTest {
 	public void startJPQL() {
 		// member1을 찾아라.
 		String qlString =
-				"select m from Member m " +
+			"select m from Member m " +
 				"where m.username = :username";
 
 		Member findMember = em.createQuery(qlString, Member.class)
@@ -131,9 +131,9 @@ public class QuerydslBasicTest {
 		em.persist(new Member("member6", 100));
 
 		List<Member> result = queryFactory.selectFrom(member)
-		                                 .where(member.age.eq(100))
-		                                 .orderBy(member.age.desc(), member.username.asc().nullsLast())
-		                                 .fetch();
+		                                  .where(member.age.eq(100))
+		                                  .orderBy(member.age.desc(), member.username.asc().nullsLast())
+		                                  .fetch();
 
 		Member member5 = result.get(0);
 		Member member6 = result.get(1);
@@ -158,11 +158,10 @@ public class QuerydslBasicTest {
 	@Test
 	public void paging2() {
 		QueryResults<Member> queryResults = queryFactory.selectFrom(member)
-		                                           .orderBy(member.username.desc())
-		                                           .offset(1)
-		                                           .limit(2)
-		                                           .fetchResults();
-
+		                                                .orderBy(member.username.desc())
+		                                                .offset(1)
+		                                                .limit(2)
+		                                                .fetchResults();
 
 		assertThat(queryResults.getTotal()).isEqualTo(4);
 		assertThat(queryResults.getLimit()).isEqualTo(2);
@@ -173,14 +172,14 @@ public class QuerydslBasicTest {
 	@Test
 	public void aggregation() {
 		List<Tuple> result = queryFactory.select(
-			                                member.count(),
-			                                member.age.sum(),
-			                                member.age.avg(),
-			                                member.age.max(),
-			                                member.age.min()
-		                                )
-		                                .from(member)
-		                                .fetch();
+			                                 member.count(),
+			                                 member.age.sum(),
+			                                 member.age.avg(),
+			                                 member.age.max(),
+			                                 member.age.min()
+		                                 )
+		                                 .from(member)
+		                                 .fetch();
 
 		Tuple tuple = result.get(0);
 
@@ -218,9 +217,9 @@ public class QuerydslBasicTest {
 	@Test
 	public void join() {
 		List<Member> result = queryFactory.selectFrom(member)
-		                                 .join(member.team, team)
-		                                 .where(team.name.eq("teamA"))
-		                                 .fetch();
+		                                  .join(member.team, team)
+		                                  .where(team.name.eq("teamA"))
+		                                  .fetch();
 
 		assertThat(result).extracting("username")
 		                  .containsExactly("member1", "member2");
@@ -242,5 +241,44 @@ public class QuerydslBasicTest {
 		                                  .fetch();
 		assertThat(result).extracting("username")
 		                  .containsExactly("teamA", "teamB");
+	}
+
+	/**
+	 * 예) 회원과 팀을 조인하면서, 팀 이름이 teamA인 팀만 조인, 회원은 모두 조회
+	 * JPQL : select m, t from Member m left join m.team t on t.name = 'teamA'
+	 */
+	@Test
+	public void join_on_filtering() {
+		List<Tuple> result = queryFactory.select(member, team)
+		                                 .from(member)
+		                                 .leftJoin(member.team, team)
+		                                 // .join(member.team, team)
+		                                 .on(team.name.eq("teamA"))
+		                                 // .where(team.name.eq("teamA"))
+		                                 .fetch();
+		for (Tuple tuple : result) {
+			System.out.println("tuple = " + tuple);
+		}
+	}
+
+	/**
+	 * 연관관계가 없는 엔티티 외부 조인
+	 * 회원의 이름이 팀 이름과 같은 대상 외부 조인
+	 */
+	@Test
+	public void join_on_no_relation() {
+		em.persist(new Member("teamA"));
+		em.persist(new Member("teamB"));
+		em.persist(new Member("teamC"));
+
+		List<Tuple> result = queryFactory.select(member, team)
+		                                .from(member)
+		                                .leftJoin(team)
+		                                .on(member.username.eq(team.name))
+		                                .fetch();
+
+		for (Tuple tuple : result) {
+			System.out.println("tuple = " + tuple);
+		}
 	}
 }
