@@ -109,15 +109,16 @@ public class MemberRepositoryCustomImpl implements MemberRepositoryCustom {
 		                                   .limit(pageable.getPageSize())
 		                                   .fetch();
 
-		JPAQuery<Member> countQeury = query.selectFrom(member)
-		                              .leftJoin(member.team, team)
-		                              .where(
-			                              usernameEq(condition.getUsername()),
-			                              teamNameEq(condition.getTeamName()),
-			                              ageGoe(condition.getAgeGoe()),
-			                              ageLoe(condition.getAgeLoe()));
-
-		return PageableExecutionUtils.getPage(results, pageable, countQeury::fetchCount);
+		JPAQuery<Long> countQuery = query.select(member.count())
+		                                   .from(member)
+		                                   .leftJoin(member.team, team)
+		                                   .where(
+			                                   usernameEq(condition.getUsername()),
+			                                   teamNameEq(condition.getTeamName()),
+			                                   ageGoe(condition.getAgeGoe()),
+			                                   ageLoe(condition.getAgeLoe()));
+		
+		return PageableExecutionUtils.getPage(results, pageable, countQuery::fetchCount);
 		// return new PageImpl<>(results, pageable, total);
 	}
 }
