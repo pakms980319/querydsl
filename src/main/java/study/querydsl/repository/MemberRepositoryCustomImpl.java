@@ -2,15 +2,18 @@ package study.querydsl.repository;
 
 import com.querydsl.core.QueryResults;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Repository;
 import study.querydsl.dto.MemberSearchCondition;
 import study.querydsl.dto.MemberTeamDto;
 import study.querydsl.dto.QMemberTeamDto;
+import study.querydsl.entity.Member;
 
 import java.util.List;
 
@@ -106,15 +109,15 @@ public class MemberRepositoryCustomImpl implements MemberRepositoryCustom {
 		                                   .limit(pageable.getPageSize())
 		                                   .fetch();
 
-		long total = query.selectFrom(member)
-		                  .leftJoin(member.team, team)
-		                  .where(
-			                  usernameEq(condition.getUsername()),
-			                  teamNameEq(condition.getTeamName()),
-			                  ageGoe(condition.getAgeGoe()),
-			                  ageLoe(condition.getAgeLoe()))
-		                  .fetchCount();
+		JPAQuery<Member> countQeury = query.selectFrom(member)
+		                              .leftJoin(member.team, team)
+		                              .where(
+			                              usernameEq(condition.getUsername()),
+			                              teamNameEq(condition.getTeamName()),
+			                              ageGoe(condition.getAgeGoe()),
+			                              ageLoe(condition.getAgeLoe()));
 
-		return new PageImpl<>(results, pageable, total);
+		return PageableExecutionUtils.getPage(results, pageable, countQeury::fetchCount);
+		// return new PageImpl<>(results, pageable, total);
 	}
 }

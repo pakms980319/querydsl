@@ -122,11 +122,11 @@ class MemberRepositoryTest {
 		// condition.setAgeLoe(40);
 		// condition.setTeamName("teamB");
 
-		PageRequest pageRequest = PageRequest.of(0, 3);
+		PageRequest pageRequest = PageRequest.of(0, 5);
 
 		Page<MemberTeamDto> result = memberRepository.searchPageComplex(condition, pageRequest);
 
-		assertThat(result.getSize()).isEqualTo(3);
-		assertThat(result.getContent()).extracting("username").containsExactly("member1", "member2", "member3");
+		assertThat(result.getContent().size()).isEqualTo(4);
+		assertThat(result.getContent()).extracting("username").containsExactly("member1", "member2", "member3", "member4");
 	}
 }
